@@ -27,46 +27,25 @@ class PenghuniController extends Controller
         ]);
     }
 
-    public function showAllKamar()
+    public function showAllKamar($kosId)
     {
-        $kosId = session()->get('kos_id'); // Jika Anda menggunakan session untuk menyimpan ID
-        // dd($kosId);
-        // Ambil data kos berdasarkan ID
-        $kos = Kos::find($kosId);
+        $kos = Kos::findOrFail($kosId);
 
-        $listKamar = Kamar::query()->get();
+        $listKamar = Kamar::where('id_kos', $kosId)->get();
+        $listReview = Review::where('id_kos', $kosId)->get();
 
-        $listReview = Review::where('id_kos', 2)->get();
         return view('penghuni.kos.index', [
             "listKamar" => $listKamar,
-            "listKos" => $kos,
+            "kos" => $kos,
             "listReview" => $listReview,
         ]);
     }
 
-    public function show($id)
-    {
-        // Ambil data kos berdasarkan ID
-        $kos = Kos::find($id);
-
-        // Cek apakah kos ditemukan
-        if ($kos) {
-            return response()->json([
-                'name' => $kos->name,
-                'contact_person' => $kos->contact_person,
-                'alamat' => $kos->alamat,
-                'catatan' => $kos->catatan,
-            ]);
-        } else {
-            return response()->json(['error' => 'Kos not found'], 404);
-        }
-    }
-
     public function pesanKamar(Request $request, $kamarId) {
         // Validasi data (misalnya, apakah user sudah login)
-        if (!auth()->check()) {
-            return redirect()->route('login')->with('error', 'Anda harus login terlebih dahulu!');
-        }
+        // if (!auth()->check()) {
+        //     return redirect()->route('login')->with('error', 'Anda harus login terlebih dahulu!');
+        // }
 
         $username = Auth::id(); 
         $userId = Pengguna::query()->where('username', $username)->first()->id;
